@@ -814,12 +814,16 @@ input[type="range"] {
   z-index: 700;
   display: flex;
   flex-direction: column;
-  transform: translateY(100%);
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(calc(100% + 28px));
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.3s ease;
 }
 
 .table-drawer.open {
   transform: translateY(0);
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .table-drawer-header {
@@ -1183,4 +1187,69 @@ input[type="range"] {
   .map-legend-card {
     display: none;
   }
+}
+
+/* Group Title in Layers Panel */
+.layer-group-title {
+  font-size: 0.725rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+  margin: 1.25rem 0 0.5rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.layer-group-title:first-child {
+  margin-top: 0;
+}
+
+.layer-group-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e2e8f0;
+  margin-left: 0.5rem;
+}
+
+/* Multicriterio Badges */
+.badge-mc-muito-alto { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+.badge-mc-alta { background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
+.badge-mc-medio { background: #fef9c3; color: #a16207; border: 1px solid #fde047; }
+.badge-mc-baixo { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+.badge-mc-muito-baixo { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+
+/* Table Type Switcher Tabs in Table Drawer */
+.table-type-tabs {
+  display: flex;
+  gap: 0.35rem;
+  margin-right: 0.75rem;
+}
+
+.table-type-btn {
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.table-type-btn:hover {
+  background: #f1f5f9;
+  color: var(--dark);
+}
+
+.table-type-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
 }

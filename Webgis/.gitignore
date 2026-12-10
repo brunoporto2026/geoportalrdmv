@@ -1,0 +1,15 @@
+# Arquivos pesados (>100MB) para evitar bloqueio no GitHub
+multicriterio.geojson
+*.gpkg
+*.zip
+
+# Arquivos temporários e de edição local
+*.tmp
+*.dbf
+*.shp
+*.shx
+*.prj
+*.qpj
+*.qgz
+server.js
+iniciar_portal.bat

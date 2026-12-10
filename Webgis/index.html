@@ -25,7 +25,7 @@
   <meta http-equiv="Expires" content="0">
 
   <!-- Custom CSS -->
-  <link rel="stylesheet" href="css/style.css?v=1.0.1">
+  <link rel="stylesheet" href="css/style.css?v=1.0.3">
 
   <!-- Leaflet JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -37,8 +37,10 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
   <!-- Packaged GeoJSON Data (CORS-free for direct file:// launch) -->
-  <script src="data/municipio_mariana.js?v=1.0.1"></script>
-  <script src="data/car_mariana.js?v=1.0.1"></script>
+  <script src="data/limite_polo.js?v=1.0.3"></script>
+  <script src="data/municipios_polo.js?v=1.0.3"></script>
+  <script src="data/multicriterio.js?v=1.0.3"></script>
+  <script src="data/mancha_rejeito.js?v=1.0.3"></script>
 </head>
 <body>
 
@@ -53,23 +55,23 @@
           Geo Portal Rio Doce Mais Vida
           <span class="badge">WebGIS</span>
         </h1>
-        <p>Monitoramento de Passivo Ambiental (CAR) & Território &bull; Mariana - MG</p>
+        <p>Análise Multicritério &amp; Gestão Territorial &bull; Bacia do Rio Doce</p>
       </div>
     </div>
 
-    <!-- Global CAR Search Box -->
+    <!-- Global Search Box (Municipality Name or IBGE Code) -->
     <div class="header-search">
       <i class="fa-solid fa-magnifying-glass search-icon"></i>
-      <input type="text" id="search-car-input" placeholder="Buscar por Código CAR (ex: MG-3140001...)" autocomplete="off">
+      <input type="text" id="search-car-input" placeholder="Buscar Município da Bacia (ex: Mariana, Ipatinga, Governador Valadares)..." autocomplete="off">
       <i class="fa-solid fa-xmark clear-search" id="clear-search-btn"></i>
       <div class="search-results-dropdown" id="search-dropdown"></div>
     </div>
 
     <!-- Header Tools -->
     <div class="header-actions">
-      <button class="btn-header" id="btn-home-extent" title="Enquadrar Mariana no Mapa">
-        <i class="fa-solid fa-house"></i>
-        <span>Início</span>
+      <button class="btn-header" id="btn-polo-extent" title="Enquadrar Bacia / Polo Total (123 Municípios)">
+        <i class="fa-solid fa-water"></i>
+        <span>Bacia Rio Doce</span>
       </button>
 
       <button class="btn-header" id="btn-toggle-sidebar" title="Painel de Controle e Camadas">
@@ -77,7 +79,7 @@
         <span>Camadas</span>
       </button>
 
-      <button class="btn-header" id="btn-toggle-table" title="Abrir Tabela de Atributos dos Imóveis">
+      <button class="btn-header" id="btn-toggle-table" title="Abrir Tabela de Atributos">
         <i class="fa-solid fa-table-list"></i>
         <span>Tabela</span>
       </button>
@@ -115,114 +117,167 @@
       <!-- Tab 1: Layers & Styling -->
       <div class="sidebar-tab-content active" id="tab-layers">
         
-        <!-- CAR Layer Card -->
-        <div class="panel-card">
+        <!-- SECTION: ANÁLISES AMBIENTAIS & TEMÁTICAS -->
+        <div class="layer-group-title">
+          <i class="fa-solid fa-leaf" style="color: #10b981;"></i> Análises Ambientais &amp; Temáticas
+        </div>
+
+        <!-- 1. MULTICRITÉRIO LAYER CARD -->
+        <div class="panel-card" style="border-left: 3px solid #dc2626;">
           <div class="card-header-line">
             <span class="card-title">
-              <i class="fa-solid fa-draw-polygon"></i> Imóveis Rurais (CAR)
+              <i class="fa-solid fa-chart-line" style="color: #dc2626;"></i> Análise Multicritério
             </span>
-            <label class="custom-switch" title="Ligar/Desligar Camada CAR">
-              <input type="checkbox" id="switch-layer-car" checked>
+            <label class="custom-switch" title="Ligar/Desligar Camada Multicritério">
+              <input type="checkbox" id="switch-layer-multicriterio" checked>
               <span class="slider-switch"></span>
             </label>
           </div>
 
-          <div style="font-size: 0.75rem; color: #64748b; margin-bottom: 0.65rem;">
-            458 imóveis com passivo ambiental cadastrado em Mariana.
+          <div style="font-size: 0.75rem; color: #64748b; margin-bottom: 0.5rem;">
+            838 áreas de prioridade ambiental na Bacia do Rio Doce.
           </div>
 
-          <!-- Thematic Styling Selector -->
-          <div style="margin-bottom: 0.75rem;">
-            <label style="font-size: 0.725rem; font-weight: 600; color: #475569; display: block; margin-bottom: 0.35rem;">
-              <i class="fa-solid fa-palette"></i> Classificação Temática:
-            </label>
-            <select class="select-input" id="thematic-style-select">
-              <option value="pas_rl" selected>Passivo de Reserva Legal (ha)</option>
-              <option value="pas_app">Passivo de APP (ha)</option>
-              <option value="mod_fiscal">Módulos Fiscais (Minifúndio a Grande)</option>
-              <option value="num_area">Área Total do Imóvel (ha)</option>
-              <option value="padrao">Estilo Institucional / QGIS (Cor Única)</option>
-            </select>
+          <!-- Multicriterio Color Scale Indicator -->
+          <div style="display: flex; gap: 4px; height: 10px; border-radius: 4px; overflow: hidden; margin-bottom: 0.65rem;">
+            <div style="flex:1; background:#dc2626;" title="Muito alto"></div>
+            <div style="flex:1; background:#ea580c;" title="Alta"></div>
+            <div style="flex:1; background:#eab308;" title="Médio"></div>
+            <div style="flex:1; background:#16a34a;" title="Baixo"></div>
+            <div style="flex:1; background:#0284c7;" title="Muito baixo"></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.65rem; color: #64748b; margin-bottom: 0.65rem;">
+            <span>Crítico (Muito Alto)</span>
+            <span>Baixo Impacto</span>
           </div>
 
           <!-- Opacity Slider -->
           <div class="slider-range-control">
             <div class="range-label">
-              <span>Opacidade da Camada</span>
-              <span id="label-opacity-car" style="font-weight: 700;">85%</span>
+              <span>Opacidade Multicritério</span>
+              <span id="label-opacity-multicriterio" style="font-weight: 700;">70%</span>
             </div>
-            <input type="range" id="slider-opacity-car" min="0.1" max="1" step="0.05" value="0.85">
+            <input type="range" id="slider-opacity-multicriterio" min="0.1" max="1" step="0.05" value="0.7">
           </div>
 
-          <!-- Action buttons for layer -->
-          <div style="display: flex; gap: 0.45rem; margin-top: 0.75rem;">
-            <button class="btn-table-action" style="flex: 1;" id="btn-zoom-car">
-              <i class="fa-solid fa-expand"></i> Ver Todos os Imóveis
+          <div style="display: flex; gap: 0.45rem; margin-top: 0.65rem;">
+            <button class="btn-table-action" style="flex: 1;" id="btn-zoom-multicriterio">
+              <i class="fa-solid fa-expand"></i> Enquadrar Multicritério
             </button>
           </div>
         </div>
 
-        <!-- Municipal Boundary Layer Card -->
-        <div class="panel-card">
+        <!-- 2. MANCHA DE REJEITO CARD -->
+        <div class="panel-card" style="border-left: 3px solid #854d0e;">
           <div class="card-header-line">
             <span class="card-title">
-              <i class="fa-solid fa-landmark"></i> Limite Municipal
+              <i class="fa-solid fa-water-ladder" style="color: #854d0e;"></i> Mancha de Rejeito
             </span>
-            <label class="custom-switch" title="Ligar/Desligar Limite Municipal">
-              <input type="checkbox" id="switch-layer-municipio" checked>
+            <label class="custom-switch" title="Ligar/Desligar Camada Mancha de Rejeito">
+              <input type="checkbox" id="switch-layer-mancha">
               <span class="slider-switch"></span>
             </label>
           </div>
-
           <div style="font-size: 0.75rem; color: #64748b; margin-bottom: 0.65rem;">
-            Mariana &bull; IBGE 3140001 &bull; 1.193,86 km²
+            Área de impacto do rejeito de mineração ao longo da bacia.
           </div>
-
           <div class="slider-range-control">
             <div class="range-label">
-              <span>Opacidade do Preenchimento</span>
-              <span id="label-opacity-municipio" style="font-weight: 700;">25%</span>
+              <span>Opacidade da Mancha</span>
+              <span id="label-opacity-mancha" style="font-weight: 700;">75%</span>
             </div>
-            <input type="range" id="slider-opacity-municipio" min="0" max="0.8" step="0.05" value="0.25">
+            <input type="range" id="slider-opacity-mancha" min="0.1" max="1" step="0.05" value="0.75">
           </div>
+        </div>
 
-          <div style="display: flex; gap: 0.45rem; margin-top: 0.75rem;">
-            <button class="btn-table-action" style="flex: 1;" id="btn-zoom-municipio">
-              <i class="fa-solid fa-arrows-to-eye"></i> Enquadrar Município
+        <!-- SECTION: LIMITES & TERRITÓRIO -->
+        <div class="layer-group-title">
+          <i class="fa-solid fa-map-location-dot" style="color: #0284c7;"></i> Limites &amp; Divisões Territoriais
+        </div>
+
+        <!-- 3. 123 MUNICÍPIOS DO POLO TOTAL -->
+        <div class="panel-card" style="border-left: 3px solid #6366f1;">
+          <div class="card-header-line">
+            <span class="card-title">
+              <i class="fa-solid fa-city" style="color: #6366f1;"></i> Municípios do Polo (123)
+            </span>
+            <label class="custom-switch" title="Ligar/Desligar 123 Municípios">
+              <input type="checkbox" id="switch-layer-municipios-polo" checked>
+              <span class="slider-switch"></span>
+            </label>
+          </div>
+          <div style="font-size: 0.75rem; color: #64748b; margin-bottom: 0.65rem;">
+            123 municípios da Bacia do Rio Doce (54.685 km²).
+          </div>
+          <div class="slider-range-control">
+            <div class="range-label">
+              <span>Opacidade dos Municípios</span>
+              <span id="label-opacity-municipios-polo" style="font-weight: 700;">35%</span>
+            </div>
+            <input type="range" id="slider-opacity-municipios-polo" min="0" max="0.8" step="0.05" value="0.35">
+          </div>
+          <div style="display: flex; gap: 0.45rem; margin-top: 0.65rem;">
+            <button class="btn-table-action" style="flex: 1;" id="btn-zoom-municipios-polo">
+              <i class="fa-solid fa-expand"></i> Ver 123 Municípios
             </button>
           </div>
         </div>
 
-        <!-- Spatial Filters Card -->
-        <div class="panel-card">
+        <!-- 4. LIMITE GERAL DA BACIA / POLO TOTAL -->
+        <div class="panel-card" style="border-left: 3px solid #f59e0b;">
           <div class="card-header-line">
             <span class="card-title">
-              <i class="fa-solid fa-filter"></i> Filtros de Consulta
+              <i class="fa-solid fa-vector-square" style="color: #f59e0b;"></i> Perímetro Bacia / Polo
+            </span>
+            <label class="custom-switch" title="Ligar/Desligar Limite Geral do Polo">
+              <input type="checkbox" id="switch-layer-limite-polo" checked>
+              <span class="slider-switch"></span>
+            </label>
+          </div>
+          <div style="font-size: 0.75rem; color: #64748b; margin-bottom: 0.65rem;">
+            Contorno externo consolidado da Bacia do Rio Doce.
+          </div>
+          <div class="slider-range-control">
+            <div class="range-label">
+              <span>Opacidade do Contorno</span>
+              <span id="label-opacity-limite-polo" style="font-weight: 700;">90%</span>
+            </div>
+            <input type="range" id="slider-opacity-limite-polo" min="0.1" max="1" step="0.05" value="0.9">
+          </div>
+          <div style="display: flex; gap: 0.45rem; margin-top: 0.65rem;">
+            <button class="btn-table-action" style="flex: 1;" id="btn-zoom-limite-polo">
+              <i class="fa-solid fa-mountain"></i> Enquadrar Bacia
+            </button>
+          </div>
+        </div>
+
+        <!-- SECTION: FILTROS -->
+        <div class="layer-group-title">
+          <i class="fa-solid fa-filter" style="color: #0f766e;"></i> Filtros Rápidos
+        </div>
+
+        <div class="panel-card">
+          <div class="card-header-line">
+            <span class="card-title" style="font-size: 0.8rem;">
+              Filtro Multicritério
             </span>
             <span id="filtered-count-badge" style="font-size: 0.675rem; background: #e0f2fe; color: #0369a1; padding: 0.15rem 0.45rem; border-radius: 4px; font-weight: 600;">
-              Exibindo 458 de 458
+              Exibindo 838 de 838
             </span>
           </div>
 
           <div style="margin-bottom: 0.75rem;">
             <label style="font-size: 0.725rem; font-weight: 600; color: #475569; display: block; margin-bottom: 0.35rem;">
-              Porte do Imóvel (Módulos Fiscais):
+              Classe de Prioridade Ambiental:
             </label>
-            <select class="select-input" id="filter-mod-fiscal">
-              <option value="all">Todos os Portes</option>
-              <option value="minifundio">Minifúndios (< 1 MF)</option>
-              <option value="pequena">Pequenas Propriedades (1 - 4 MF)</option>
-              <option value="media">Médias Propriedades (4 - 15 MF)</option>
-              <option value="grande">Grandes Propriedades (> 15 MF)</option>
+            <select class="select-input" id="filter-multicriterio-classe">
+              <option value="all">Todas as Classes (838 áreas)</option>
+              <option value="Muito alto">Muito alto (Prioridade Crítica)</option>
+              <option value="Alta">Alta Prioridade</option>
+              <option value="Médio">Prioridade Média</option>
+              <option value="Baixo">Baixa Prioridade</option>
+              <option value="Muito baixo">Muito baixo</option>
             </select>
-          </div>
-
-          <div style="margin-bottom: 0.75rem;">
-            <div class="range-label">
-              <span style="font-weight: 600; color: #475569;">Passivo Mínimo de RL</span>
-              <span id="filter-rl-label" style="font-weight: 700; color: #ef4444;">0 ha</span>
-            </div>
-            <input type="range" id="filter-min-rl" min="0" max="50" step="1" value="0">
           </div>
 
           <button class="btn-table-action" style="width: 100%; justify-content: center;" id="btn-reset-filters">
@@ -285,55 +340,55 @@
       <!-- Tab 3: Indicators & Analytics -->
       <div class="sidebar-tab-content" id="tab-analytics">
         <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-label">Imóveis Mapeados</div>
-            <div class="kpi-value" id="kpi-total-imoveis">458</div>
-            <div class="kpi-sub">Cadastros CAR</div>
+          <div class="kpi-card info">
+            <div class="kpi-label">Municípios Mapeados</div>
+            <div class="kpi-value">123</div>
+            <div class="kpi-sub">Bacia Rio Doce</div>
           </div>
 
-          <div class="kpi-card info">
-            <div class="kpi-label">Área Analisada</div>
-            <div class="kpi-value" id="kpi-total-area">79.537 ha</div>
-            <div class="kpi-sub">~66,6% do município</div>
+          <div class="kpi-card">
+            <div class="kpi-label">Área do Polo Total</div>
+            <div class="kpi-value">54.685 km²</div>
+            <div class="kpi-sub">Território total</div>
           </div>
 
           <div class="kpi-card danger">
-            <div class="kpi-label">Passivo Res. Legal</div>
-            <div class="kpi-value" id="kpi-total-rl" style="color: #ef4444;">3.707 ha</div>
-            <div class="kpi-sub">Déficit a recuperar</div>
+            <div class="kpi-label">Prioridade Crítica</div>
+            <div class="kpi-value" id="kpi-critical-areas" style="color: #ef4444;">280</div>
+            <div class="kpi-sub">Muito Alto + Alta</div>
           </div>
 
           <div class="kpi-card warning">
-            <div class="kpi-label">Passivo APP</div>
-            <div class="kpi-value" id="kpi-total-app" style="color: #f59e0b;">1.427 ha</div>
-            <div class="kpi-sub">Preservação perm.</div>
+            <div class="kpi-label">Multicritério</div>
+            <div class="kpi-value" id="kpi-total-mc" style="color: #f59e0b;">838</div>
+            <div class="kpi-sub">Áreas de Prioridade</div>
           </div>
         </div>
 
         <div class="panel-card">
           <div class="card-title" style="margin-bottom: 0.65rem;">
-            <i class="fa-solid fa-chart-pie"></i> Estrutura Fundiária
+            <i class="fa-solid fa-chart-pie" style="color: #dc2626;"></i> Priorização Multicritério
           </div>
           <div style="height: 180px; position: relative;">
-            <canvas id="chart-mod-fiscal"></canvas>
+            <canvas id="chart-multicriterio"></canvas>
           </div>
         </div>
 
         <div class="panel-card">
           <div class="card-title" style="margin-bottom: 0.65rem;">
-            <i class="fa-solid fa-chart-bar"></i> Maiores Passivos de RL
+            <i class="fa-solid fa-chart-bar" style="color: #0284c7;"></i> Maiores Municípios da Bacia (km²)
           </div>
-          <div style="height: 180px; position: relative;">
-            <canvas id="chart-top-deficits"></canvas>
+          <div style="height: 190px; position: relative;">
+            <canvas id="chart-top-municipios"></canvas>
           </div>
         </div>
 
         <div class="panel-card" style="background: #f8fafc;">
           <div class="card-title" style="font-size: 0.8rem; margin-bottom: 0.4rem;">
-            <i class="fa-solid fa-scale-balanced"></i> Contexto Legal
+            <i class="fa-solid fa-scale-balanced"></i> Contexto Territorial &amp; Ambiental
           </div>
           <p style="font-size: 0.725rem; color: #64748b; line-height: 1.4;">
-            Em Mariana - MG (Bioma Mata Atlântica), o Código Florestal (Lei 12.651/2012) exige 20% de Reserva Legal. Imóveis com passivo ambiental necessitam de regularização via PRA (Programa de Regularização Ambiental).
+            O <strong>Geo Portal Rio Doce Mais Vida</strong> integra dados territoriais da Bacia do Rio Doce (123 municípios) e análises de prioridade ambiental por critérios múltiplos para restauração e conservação.
           </p>
         </div>
       </div>
@@ -386,7 +441,7 @@
         <div class="legend-header">
           <div class="legend-header-title">
             <i class="fa-solid fa-list-check" style="color: #0f766e;"></i>
-            <span id="legend-title">Passivo de Reserva Legal</span>
+            <span id="legend-title">Legenda</span>
           </div>
           <button class="legend-toggle-collapse" id="btn-toggle-legend" title="Recolher legenda">
             <i class="fa-solid fa-chevron-up" id="icon-legend-toggle"></i>
@@ -407,13 +462,16 @@
           <div class="status-item">
             <span>Zoom: <span class="val" id="status-zoom">11</span></span>
           </div>
+          <div class="status-item">
+            <span>Bacia: <span class="val">Rio Doce (123 Municípios)</span></span>
+          </div>
         </div>
         <div class="status-right">
           <div class="status-item">
             <span>Datum: <span class="val">SIRGAS 2000 / WGS 84</span></span>
           </div>
           <div class="status-item">
-            <span>Média Passivo RL: <span class="val" id="kpi-avg-rl">8,09 ha/imóvel</span></span>
+            <span>Multicritério: <span class="val" id="kpi-active-mc">838 áreas exibidas</span></span>
           </div>
         </div>
       </div>
@@ -423,14 +481,24 @@
         <div class="table-drawer-header">
           <div class="table-header-title">
             <i class="fa-solid fa-table-cells" style="color: #0f766e;"></i>
-            <span>Tabela de Imóveis Rurais - CAR Mariana</span>
+            
+            <!-- Table Switcher Tabs -->
+            <div class="table-type-tabs">
+              <button class="table-type-btn active" data-table="multicriterio">
+                <i class="fa-solid fa-chart-line"></i> Multicritério (838)
+              </button>
+              <button class="table-type-btn" data-table="municipios">
+                <i class="fa-solid fa-city"></i> Municípios Polo (123)
+              </button>
+            </div>
+
             <span id="table-records-count" style="font-size: 0.7rem; background: #e2e8f0; padding: 0.15rem 0.5rem; border-radius: 9999px; color: #475569;">
-              458 imóveis
+              838 registros
             </span>
           </div>
 
           <div class="table-header-actions">
-            <input type="text" class="table-filter-input" id="table-search-input" placeholder="Filtrar tabela por código...">
+            <input type="text" class="table-filter-input" id="table-search-input" placeholder="Filtrar dados da tabela...">
             <button class="btn-table-action" onclick="exportCSV()" title="Baixar tabela em formato CSV (Excel)">
               <i class="fa-solid fa-file-excel" style="color: #10b981;"></i> CSV
             </button>
@@ -444,18 +512,9 @@
         </div>
 
         <div class="table-scroll-container">
-          <table class="gis-data-table">
-            <thead>
-              <tr>
-                <th style="width: 40px;">#</th>
-                <th onclick="sortTable('cod_imovel')">Código do Imóvel (CAR) <i class="fa-solid fa-sort"></i></th>
-                <th onclick="sortTable('mod_fiscal')">Módulos Fiscais <i class="fa-solid fa-sort"></i></th>
-                <th onclick="sortTable('num_area')">Área do Imóvel <i class="fa-solid fa-sort"></i></th>
-                <th onclick="sortTable('pas_rl')">Passivo RL <i class="fa-solid fa-sort"></i></th>
-                <th onclick="sortTable('pas_app')">Passivo APP <i class="fa-solid fa-sort"></i></th>
-                <th onclick="sortTable('pas_aur')">Passivo AUR <i class="fa-solid fa-sort"></i></th>
-                <th style="width: 80px;">Ações</th>
-              </tr>
+          <table class="gis-data-table" id="main-data-table">
+            <thead id="data-table-head">
+              <!-- Dynamically populated based on active table -->
             </thead>
             <tbody id="data-table-body">
               <!-- Populated by JS -->
@@ -480,39 +539,41 @@
       </div>
       <div class="modal-body">
         <p style="margin-bottom: 0.85rem;">
-          Este <strong>WebGIS Interativo</strong> foi desenvolvido para visualização, consulta espacial e análise territorial e ambiental do município de <strong>Mariana - MG</strong>, com foco nos imóveis rurais cadastrados no Cadastro Ambiental Rural (CAR) e seus respectivos passivos ambientais.
+          O <strong>Geo Portal Rio Doce Mais Vida</strong> é um WebGIS interativo de alta precisão para planejamento ambiental, gestão territorial e monitoramento de restauração florestal na <strong>Bacia Hidrográfica do Rio Doce</strong>.
         </p>
 
         <h4 style="font-size: 0.85rem; font-weight: 700; color: #0f172a; margin: 0.85rem 0 0.35rem 0;">
-          <i class="fa-solid fa-database" style="color: #0284c7;"></i> Camadas Integradas no Projeto:
+          <i class="fa-solid fa-database" style="color: #0284c7;"></i> Camadas Espaciais Integradas:
         </h4>
         <ul style="padding-left: 1.25rem; margin-bottom: 0.85rem; line-height: 1.6;">
-          <li><strong>car_passivo_rl_mariana.geojson:</strong> 458 imóveis rurais com passivo de Reserva Legal (RL), APP e Área de Uso Restrito (AUR), área total e módulos fiscais.</li>
-          <li><strong>munic_mariana.geojson:</strong> Perímetro do limite territorial oficial do Município de Mariana (IBGE 3140001, 1.193,86 km²).</li>
+          <li><strong>Análise Multicritério (<code>multicriterio.geojson</code>):</strong> 838 polígonos de priorização e vulnerabilidade ambiental classificados em 5 graus (<em>Muito Alto, Alta, Médio, Baixo, Muito Baixo</em>).</li>
+          <li><strong>Municípios do Polo Total (<code>municipios_polo_total.geojson</code>):</strong> Malha territorial completa com os 123 municípios da Bacia do Rio Doce (área total de 54.684,92 km²).</li>
+          <li><strong>Limite Geral da Bacia / Polo (<code>limite_polo_total.geojson</code>):</strong> Perímetro exterior consolidado da bacia hidrográfica.</li>
+          <li><strong>Mancha de Rejeito (<code>mancha_rejeito.geojson</code>):</strong> Camada de impacto direto configurada no portal.</li>
         </ul>
 
         <h4 style="font-size: 0.85rem; font-weight: 700; color: #0f172a; margin: 0.85rem 0 0.35rem 0;">
-          <i class="fa-solid fa-layer-group" style="color: #10b981;"></i> Mapas de Fundo Disponíveis:
+          <i class="fa-solid fa-layer-group" style="color: #10b981;"></i> Mapas de Fundo:
         </h4>
         <p style="margin-bottom: 0.85rem;">
-          Satélite Esri de alta resolução, Híbrido com malha viária, OpenStreetMap, CartoDB Positron (clean), CartoDB Dark Matter e OpenTopoMap com relevo.
+          Satélite Esri World Imagery em alta resolução, Satélite Híbrido com malha viária, OpenStreetMap, CartoDB Positron, CartoDB Dark Matter e OpenTopoMap com relevo sombreado.
         </p>
 
         <h4 style="font-size: 0.85rem; font-weight: 700; color: #0f172a; margin: 0.85rem 0 0.35rem 0;">
-          <i class="fa-solid fa-wrench" style="color: #f59e0b;"></i> Recursos e Ferramentas:
+          <i class="fa-solid fa-wrench" style="color: #f59e0b;"></i> Recursos Interativos:
         </h4>
         <ul style="padding-left: 1.25rem; line-height: 1.6;">
-          <li>Classificação temática dinâmica (Choropleth) com legenda em tempo real.</li>
-          <li>Busca instantânea por código CAR com auto-zoom e realce.</li>
-          <li>Tabela de atributos com ordenação, filtros e exportação (CSV / GeoJSON).</li>
-          <li>Ferramentas de medição geodésica de distâncias e áreas.</li>
-          <li>Painel com indicadores estatísticos e gráficos analíticos.</li>
+          <li>Tabela de dados multi-camada (Multicritério e Municípios do Polo) com ordenação e exportação CSV/GeoJSON.</li>
+          <li>Busca instantânea com auto-completar por Nome de Município ou Código IBGE.</li>
+          <li>Filtro rápido por classe de prioridade Multicritério e legenda dinâmica.</li>
+          <li>Ferramentas geodésicas de medição de distâncias e áreas.</li>
+          <li>Painel com indicadores estatísticos e gráficos analíticos da Bacia do Rio Doce.</li>
         </ul>
       </div>
     </div>
   </div>
 
   <!-- Main Application Script -->
-  <script src="js/app.js?v=1.0.1"></script>
+  <script src="js/app.js?v=1.0.3"></script>
 </body>
 </html>
